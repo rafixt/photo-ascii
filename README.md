@@ -14,7 +14,10 @@ No pygame, no OpenCV — just Python and ffmpeg.
 
 ```bash
 pkg update
-pkg install python ffmpeg
+pkg upgrade -y
+pkg install git python ffmpeg
+git clone https://github.com/rafixt/termux-photo-ascii.git
+cd termux-photo-ascii
 termux-setup-storage
 ```
 
