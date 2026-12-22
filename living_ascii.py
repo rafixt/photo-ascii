@@ -14,10 +14,6 @@ Install once in Termux:
 
 Stop with Ctrl + C.
 
-Termux adaptation inspired by Biswajit Sahoo (@neutron.py),
-original project: https://github.com/Biswajit-sahoo-code/Py-animation
-(The original uses pygame + mouse interaction on PC; this version runs
-in the terminal with an automatic wave instead of the mouse.)
 """
 
 import argparse
@@ -41,7 +37,6 @@ CHARS = " .:-=+*#%@"
 
 # ===================================================================
 
-
 def image_size(path):
     try:
         out = subprocess.run(
@@ -52,7 +47,6 @@ def image_size(path):
         return int(s["width"]), int(s["height"])
     except Exception:
         return 1, 1
-
 
 def load_grid(path, wanted_width):
     """Decode the image with ffmpeg into a grid of RGB cells."""
@@ -84,7 +78,6 @@ def load_grid(path, wanted_width):
             ch = CHARS[min(len(CHARS) - 1, lum * len(CHARS) // 256)]
             cells.append((x, y, ch, r, g, b))
     return cols, rows, cells
-
 
 def main():
     ap = argparse.ArgumentParser(description="Living ASCII photo in Termux")
@@ -175,7 +168,6 @@ def main():
             out.write(b"\033[?25h\033[?1049l")
             out.flush()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

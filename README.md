@@ -3,11 +3,6 @@
 Turn a photo into living coloured characters inside Termux.
 No pygame, no OpenCV — just Python and ffmpeg.
 
-> Termux adaptations inspired by the PHOTO-ASCII (Living ASCII) and
-> Gojo-drawing projects in
-> [Biswajit Sahoo's (@neutron.py) Py-animation](https://github.com/Biswajit-sahoo-code/Py-animation).
-> The original idea and credit belong to the original author.
-
 ## Files
 
 | File | What it does |
@@ -50,14 +45,3 @@ Settings can also be edited at the top of each file
 - Shrink the Termux font (pinch to zoom out) for a sharper picture.
 - A clear face on a dark background gives the best result.
 - If the image is not found, run `termux-setup-storage` first.
-
-## Differences from the originals
-
-- The originals run on PC with pygame (mouse interaction, MP4 export).
-- These versions run live in the Termux terminal; the mouse scatter is
-  replaced by an automatic wave, and you supply your own image.
-
-## Credits
-
-- Original projects: [Py-animation](https://github.com/Biswajit-sahoo-code/Py-animation) by Biswajit Sahoo (@neutron.py)
-- Termux versions rewritten with ffmpeg + pure Python.
