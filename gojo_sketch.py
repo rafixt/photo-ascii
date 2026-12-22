@@ -24,6 +24,7 @@ import random
 import shutil
 import subprocess
 import sys
+import termios
 import time
 
 # ============================ SETTINGS ============================
@@ -53,10 +54,10 @@ def load_grid(path, wanted_width):
     iw, ih = image_size(path)
     term = shutil.get_terminal_size((80, 24))
     aspect = iw / ih if ih else 1
-    cols = max(10, min(wanted_width or term.columns, term.columns))
+    cols = max(10, min(wanted_width or term.columns - 2, term.columns - 2))
     rows = int(cols / (2 * aspect))
-    if rows > term.lines:
-        rows = term.lines
+    if rows > term.lines - 2:
+        rows = term.lines - 2
         cols = max(10, int(rows * 2 * aspect))
     rows = max(5, rows)
     proc = subprocess.run(
@@ -104,6 +105,11 @@ def main():
         return 1
 
     cols, rows, cells = load_grid(path, args.width)
+    # Centre the picture on tall phone screens instead of
+    # sticking it to the top with empty space underneath.
+    _term = shutil.get_terminal_size((80, 24))
+    pad_top = max(0, (_term.lines - rows) // 2)
+    pad_left = max(0, (_term.columns - cols) // 2)
     # Stroke order: brightest / strongest parts are drawn first,
     # like an artist blocking in the face before shading.
     order = sorted(range(len(cells)), key=lambda i: -cells[i][6])
@@ -111,6 +117,15 @@ def main():
 
     out = sys.stdout.buffer
     is_tty = sys.stdout.isatty()
+    saved_tty = None
+    if is_tty:
+        try:
+            saved_tty = termios.tcgetattr(sys.stdin.fileno())
+            attrs = termios.tcgetattr(sys.stdin.fileno())
+            attrs[3] &= ~termios.ECHO
+            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, attrs)
+        except Exception:
+            saved_tty = None
     frame_no = 0
     try:
         if is_tty:
@@ -152,6 +167,9 @@ def main():
                 if args.color:
                     parts.append("\033[0m")
                 lines.append("".join(parts))
+            if pad_top or pad_left:
+                lines = [""] * pad_top + [" " * pad_left + line
+                                           for line in lines]
             if is_tty:
                 out.write(b"\033[H")
             out.write("\r\n".join(lines).encode())
@@ -167,6 +185,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if saved_tty is not None:
+            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, saved_tty)
         if is_tty:
             out.write(b"\033[?25h\033[?1049l")
             out.flush()
