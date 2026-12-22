@@ -24,7 +24,6 @@ import random
 import shutil
 import subprocess
 import sys
-import termios
 import time
 
 # ============================ SETTINGS ============================
@@ -117,15 +116,6 @@ def main():
 
     out = sys.stdout.buffer
     is_tty = sys.stdout.isatty()
-    saved_tty = None
-    if is_tty:
-        try:
-            saved_tty = termios.tcgetattr(sys.stdin.fileno())
-            attrs = termios.tcgetattr(sys.stdin.fileno())
-            attrs[3] &= ~termios.ECHO
-            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, attrs)
-        except Exception:
-            saved_tty = None
     frame_no = 0
     try:
         if is_tty:
@@ -185,8 +175,6 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        if saved_tty is not None:
-            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, saved_tty)
         if is_tty:
             out.write(b"\033[?25h\033[?1049l")
             out.flush()
